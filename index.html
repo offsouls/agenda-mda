@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casas Mar de Ajo</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" type="image/svg+xml" href="iconos/icono.svg">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ff8a65">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; color: #161616; background-color: #0a2a52; }
+  button { font-family: inherit; }
+  input { width: 100%; border: 3px solid #777; border-radius: 9px; padding: 11px; font-size: 17px; background: #fff; }
+  .app { max-width: 1050px; margin: 0 auto; min-height: 100vh; position: relative; z-index: 2; }
+  header { position: sticky; top: 0; z-index: 10; background: rgba(250,243,226,.95); border-bottom: 4px solid #111; padding: 16px; }
+  header h1 { margin: 0 0 12px; font-size: clamp(22px, 4vw, 34px); }
+  .sync { margin: -6px 0 10px; font-size: 15px; font-weight: bold; color: #5a5139; cursor: pointer; }
+  .music-btn { position: fixed; top: 12px; right: 12px; z-index: 26; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #111; background: #fffdf7; font-size: 20px; cursor: pointer; padding: 0; }
+  .music-btn.off { opacity: .6; }
+  .sync.ok { color: #176b2c; } .sync.busy { color: #8a5a00; } .sync.bad { color: #9b0000; }
+  .house-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 3px; }
+  .house-tabs button, .primary, .secondary, .danger { border: 3px solid #111; border-radius: 10px; background: #fffdf7; padding: 10px 16px; font-weight: bold; font-size: 16px; cursor: pointer; }
+  .house-tabs button.active, .primary { background: #111; color: #fff; }
+  .danger { color: #9b0000; border-color: #9b0000; }
+  main { padding: 18px 18px 40px; }
+  .topline h2 { margin: 0 0 6px; font-size: 28px; }
+  .help { margin: 0 0 12px; color: #5a5139; font-size: 15px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: bold; }
+  .legend span { padding: 3px 10px; border: 2px solid #111; border-radius: 99px; }
+  .month-card { border: 3px solid #111; border-radius: 14px; margin: 16px 0; overflow: hidden; background: rgba(255,253,247,.85); }
+  .month-head { padding: 11px 15px; background: rgba(240,228,200,.9); border-bottom: 3px solid #111; }
+  .month-head h3 { margin: 0; font-size: 22px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; padding: 12px; }
+  .wd { text-align: center; font-weight: bold; font-size: 13px; color: #6b5f40; }
+  .day { min-height: 46px; padding: 0; border: 2px solid #b9ab86; border-radius: 8px; background: #fffdf7; font-size: 17px; font-weight: bold; cursor: pointer; }
+  .reservado { background: #b9e2c0 !important; border-color: #176b2c !important; }
+  .pendiente { background: #f7dc96 !important; border-color: #8a5a00 !important; }
+  .consulta { background: #c3d6f3 !important; border-color: #2459a6 !important; }
+  .libre { background: #e3e3e3 !important; border-color: #777 !important; }
+  .otro { background: #e6d4f0 !important; border-color: #6b3d86 !important; }
+  .day.sel { color: #111; }
+  /* Día de hoy: etiqueta "HOY" arriba y borde naranja (antes era una raya negra que parecía un error). */
+  .day.today { outline: 3px solid #e8603c; outline-offset: 1px; }
+  .day.today::before { content: "HOY"; position: absolute; top: 2px; left: 0; right: 0; font-size: 9px; letter-spacing: .05em; color: #c2410c; }
+  .plist { padding: 0 12px 12px; }
+  .prow { display: block; width: 100%; text-align: left; border: 2px solid #b9ab86; border-radius: 8px; background: #fffdf7; padding: 9px 11px; margin-top: 6px; font-size: 15px; cursor: pointer; overflow-wrap: anywhere; }
+  .st { font-weight: bold; }
+  .bottom-save { margin: 30px 0 10px; width: 100%; min-height: 64px; font-size: 20px; border: 3px solid #111; border-radius: 12px; background: #111; color: #fff; font-weight: bold; cursor: pointer; }
+  .bottom-clear { width: 100%; min-height: 56px; margin: 8px 0 10px; font-size: 18px; border: 3px solid #9b0000; border-radius: 12px; background: #fffdf7; color: #9b0000; font-weight: bold; cursor: pointer; }
+  .hint { text-align: center; color: #5a5139; font-size: 14px; padding-bottom: 25px; }
+  .panel { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fffaf0; border-top: 4px solid #111; padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .panel.show { display: block; }
+  .panel-in { max-width: 1050px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .sel-text { font-weight: bold; font-size: 18px; }
+  .stbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stbtns button { border: 3px solid #777; border-radius: 9px; background: #fff; padding: 8px 11px; font-weight: bold; font-size: 14px; cursor: pointer; }
+  .stbtns button.on { border-color: #111; background: #111; color: #fff; }
+  .panel-btns { display: flex; gap: 8px; }
+  .panel-btns button { flex: 1; }
+  .panel-btns button:disabled { opacity: .4; cursor: default; }
+  body.panel-open main { padding-bottom: 330px; }
+  .saved { position: fixed; left: 16px; bottom: 16px; background: #111; color: #fff; padding: 12px 16px; border-radius: 10px; opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none; z-index: 30; }
+  .saved.show { opacity: 1; transform: translateY(0); }
+  /* ===== EFECTOS ===== */
+  .reservado { --glow: #2fbf5a; } .pendiente { --glow: #f0a800; } .consulta { --glow: #3b7de0; } .libre { --glow: #aaa; } .otro { --glow: #a85bd0; }
+  .day { position: relative; transition: background .2s; }
+  /* ===== DÍA DE CAMBIO (salen y entran) ===== */
+  .day .n { position: relative; z-index: 1; }
+  .day.cambio { overflow: hidden; border: 0 !important; box-shadow: 0 0 10px 2px rgba(255,150,0,.75); }
+  .day.cambio .ring { position: absolute; left: 50%; top: 50%; width: 220%; aspect-ratio: 1; translate: -50% -50%;
+    background: conic-gradient(#ff2020, #ffd000, #ff2020, #ffd000, #ff2020); animation: ringspin 1.6s linear infinite; }
+  .day.cambio .fill { position: absolute; inset: 4px; border-radius: 5px; }
+  @keyframes ringspin { to { rotate: 360deg; } }
+  .day.today::before { z-index: 2; }
+  .legend .cambio-leg { border: 2px solid transparent; background: linear-gradient(#fffdf7, #fffdf7) padding-box, linear-gradient(90deg, #ff2020, #ffd000) border-box; }
+  .choose-opt { font-weight: bold; font-size: 16px; padding: 12px; }
+  @media (prefers-reduced-motion: reduce) { .day.cambio .ring { animation: none; } }
+  .day.sel { position: relative; z-index: 2; box-shadow: 0 3px 8px rgba(0,0,0,.15); animation: orbit 2.6s linear infinite; }
+  @keyframes orbit {
+    from { transform: scale(1.04) rotate(0deg)   translateX(1.5px) rotate(0deg); }
+    to   { transform: scale(1.04) rotate(360deg) translateX(1.5px) rotate(-360deg); }
+  }
+  .day.shine { overflow: hidden; z-index: 2; animation: pop 1.1s ease-out both; animation-delay: calc(var(--i, 0) * 70ms); }
+  .day.shine::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.95) 50%, transparent 70%);
+    transform: translateX(-130%); animation: sweep .9s ease-out both; animation-delay: calc(var(--i, 0) * 70ms + .1s); }
+  @keyframes pop {
+    0%   { transform: scale(1);   box-shadow: 0 0 0 0 var(--glow); }
+    35%  { transform: scale(1.08); box-shadow: 0 0 16px 6px var(--glow); }
+    100% { transform: scale(1);   box-shadow: 0 0 0 0 transparent; }
+  }
+  @keyframes sweep { to { transform: translateX(130%); } }
+  @media (prefers-reduced-motion: reduce) { .day.sel, .day.shine, .day.shine::after { animation: none; } .day.sel { transform: scale(1.04); } }
+  @media (max-width: 650px) { header, main { padding: 12px; } .day { min-height: 42px; } }
+
+  /* ===== V8 ===== */
+  main { padding-bottom: 12px; }
+  #sea { position: absolute; top: 0; left: 0; right: 0; z-index: 0; overflow: hidden; pointer-events: none; --sy: 0;
+    background: linear-gradient(to bottom, #5db4ea 0, #dff3fc 34vh, #6fdcec 34vh, #34aecb calc(34vh + 160px), #1f8cb4 25%, #124f80 60%, #0a2a52 92%); }
+  #sea .ly { position: absolute; left: 0; right: 0; }
+  .bubwrap { top: 34vh; bottom: 0; overflow: hidden; }
+  .bub { position: absolute; left: -20px; right: -20px; top: 0; bottom: -520px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='520'%3E%3Cg fill='none' stroke='white' stroke-width='1.5' opacity='.6'%3E%3Ccircle cx='60' cy='80' r='5'/%3E%3Ccircle cx='210' cy='150' r='8'/%3E%3Ccircle cx='350' cy='60' r='4'/%3E%3Ccircle cx='120' cy='300' r='7'/%3E%3Ccircle cx='300' cy='380' r='6'/%3E%3Ccircle cx='30' cy='460' r='9'/%3E%3Ccircle cx='390' cy='480' r='5'/%3E%3C/g%3E%3C/svg%3E") repeat;  animation: bubrise 24s linear infinite; }
+  /* Las burbujas suben moviendo la capa (transform), sin redibujar la pantalla en cada cuadro. */
+  @keyframes bubrise { 0% { transform: translate3d(-14px, 0, 0); } 25% { transform: translate3d(14px, -130px, 0); } 50% { transform: translate3d(-14px, -260px, 0); } 75% { transform: translate3d(14px, -390px, 0); } 100% { transform: translate3d(-14px, -520px, 0); } }
+  .rays { top: 34vh; height: 70vh; background: repeating-linear-gradient(105deg, rgba(255,255,255,.13) 0 40px, transparent 40px 170px); -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+  .sea-glow { top: 34vh; height: 40px; background: linear-gradient(rgba(255,255,255,.7), transparent); }
+  .surf { top: calc(34vh - 7px); height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='14'%3E%3Cpath d='M0 7 q25 -7 50 0 t50 0' fill='none' stroke='white' stroke-width='3.5'/%3E%3C/svg%3E") repeat-x; animation: wv 5s linear infinite; }
+  .surf.b { top: calc(34vh + 4px); opacity: .5; animation-duration: 8s; animation-direction: reverse; }
+  @keyframes wv { to { background-position-x: 100px; } }
+  .cloud { position: absolute; top: 7vh; width: 160px; height: 44px; border-radius: 50px; background: #fff; opacity: .95; animation: cm 90s linear infinite; }
+  .cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+  .cloud::before { left: 30px; top: -18px; width: 70px; height: 50px; }
+  .cloud::after { left: 82px; top: -11px; width: 50px; height: 40px; }
+  .cloud { left: 0; will-change: transform; }
+  /* Barco pesquero: cruza el horizonte cada tanto (48 s cruzando, ~2 min sin aparecer). */
+  .boat { position: absolute; top: calc(34vh - 58px); left: 0; width: 110px; animation: boatgo 160s linear 6s infinite both; }
+  .boat svg { display: block; transform-origin: 50% 85%; animation: boatbob 3.2s ease-in-out infinite; }
+  @keyframes boatgo { 0% { transform: translateX(calc(100vw + 20px)); } 30%, 100% { transform: translateX(-140px); } }
+  @keyframes boatbob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(3px) rotate(1.5deg); } }
+  @media (prefers-reduced-motion: reduce) { .boat { display: none; } }
+  .cloud.c2 { top: 19vh; animation-duration: 120s; animation-delay: -50s; scale: .7; }
+  @keyframes cm { from { transform: translateX(-200px); } to { transform: translateX(105vw); } }
+  .sand { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; background-color: #d9c48f; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeGaussianBlur stdDeviation='.6'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .22 .7 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E"); box-shadow: 0 -14px 20px #d9c48f; }
+  .hero { position: relative; z-index: 2; height: 42vh; display: flex; flex-direction: column; align-items: center; padding: 9vh 16px 0; text-align: center; color: #0b3b5a; text-shadow: 0 1px 8px rgba(255,255,255,.85); }
+  .hero h1 { margin: 0; font-family: Georgia, serif; font-weight: normal; font-size: clamp(46px, 12vw, 88px); line-height: 1.05; }
+  .hero p { margin: 10px 0 0; font-size: clamp(20px, 4.5vw, 26px); }
+  .card-lite { background: rgba(255,253,247,.93); border: 3px solid #111; border-radius: 14px; padding: 12px 15px; margin-bottom: 12px; }
+  .card-lite { padding: 10px 14px; }
+  .topline h2 { font-size: 22px; margin: 0 0 4px; }
+  .card-lite .help { font-size: 17px; line-height: 1.4; margin: 0 0 10px; color: #3f3826; }
+  .legend { gap: 8px; } .legend span { padding: 5px 12px; font-size: 15px; }
+  .card-lite.hint { padding: 10px 14px; font-size: 16px; margin: 8px 0 0; color: #3f3826; }
+  .modal .note { font-size: 16px; line-height: 1.4; color: #4a4a4a; }
+  .bottom-load { width: 100%; min-height: 56px; margin: 8px 0; font-size: 18px; border: 3px solid #111; border-radius: 12px; background: #fffdf7; font-weight: bold; cursor: pointer; }
+  dialog { border: 3px solid #111; border-radius: 14px; width: min(560px, calc(100% - 28px)); padding: 0; background: #fffaf0; }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  .modal { padding: 20px; max-height: 80vh; overflow: auto; }
+  .modal h2 { margin-top: 0; } .modal h3 { margin: 14px 0 4px; }
+  .modal label { display: block; font-weight: bold; margin: 12px 0 5px; }
+  .modal-buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .ditem { border: 2px solid #b9ab86; border-radius: 8px; padding: 8px 10px; margin: 6px 0; overflow-wrap: anywhere; background: #fff; }
+  .ubtn { position: fixed; bottom: 16px; z-index: 25; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #111; background: #fffdf7; font-size: 24px; cursor: pointer; display: none; padding: 0; }
+  #undoBtn { right: 16px; } #redoBtn { right: 84px; }
+  .ubtn svg { position: absolute; left: -3px; top: -3px; width: 56px; height: 56px; transform: rotate(-90deg); pointer-events: none; }
+  .ubtn circle { fill: none; stroke: #2ee66b; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 157; stroke-dashoffset: 0; }
+  .ubtn svg { overflow: visible; }
+  .ubtn.run circle { animation: drain 12s linear forwards; }
+  .ubtn.run { animation: btnglow 12s linear forwards; }
+  @keyframes drain {
+    0%   { stroke-dashoffset: 0;   stroke: #2ee66b; filter: drop-shadow(0 0 4px #2ee66b); }
+    50%  { stroke: #ffd23f; filter: drop-shadow(0 0 5px #ffd23f); }
+    100% { stroke-dashoffset: 157; stroke: #ff3b30; filter: drop-shadow(0 0 8px #ff3b30); }
+  }
+  @keyframes btnglow {
+    0%   { box-shadow: 0 0 12px 2px #2ee66b; }
+    50%  { box-shadow: 0 0 12px 2px #ffd23f; }
+    100% { box-shadow: 0 0 14px 4px #ff3b30; }
+  }
+  @media (prefers-reduced-motion: reduce) { .surf, .cloud, .ubtn.run circle { animation: none; } }
+
+  .foot { position: relative; z-index: 2; min-height: 170px; padding: 38px 16px 0; text-align: center; color: #5c4a22; font-size: 13px; line-height: 1.6; }
+  .foot sup { font-size: 8px; }
+  .jelly { position: absolute; bottom: 230px; left: -12%; opacity: 0; animation: jm 70s linear infinite; animation-delay: -30s; filter: drop-shadow(0 0 8px rgba(255,170,230,.7)); }
+  .jelly svg { display: block; animation: bob 4s ease-in-out infinite; }
+  @keyframes jm { 0%, 50% { opacity: 0; left: -12%; } 58% { opacity: .95; } 94% { opacity: .95; left: 88%; } 100% { opacity: 0; left: 94%; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-16px) scale(1.07, .92); } }
+  @media (prefers-reduced-motion: reduce) { .bub, .jelly, .jelly svg { animation: none; } }
+
+
+  /* El fondo ahora se desplaza junto con la página (antes lo movía un script y se cortaba por capas). */
+  #seaView { position: absolute; left: 0; top: 0; width: 100%; z-index: 0; overflow: hidden; pointer-events: none; }
+  .grain { top: calc(34vh + 20px); bottom: -600px; opacity: .55; transform: translate3d(0, calc(var(--sy) * -.1px), 0); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015 0.6' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .8 0 0 0 0 1 2.2 0 0 0 -.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E") repeat; }
+
+  /* ===== INTRO ===== */
+  .intro {
+    position: fixed; inset: 0; z-index: 1000;
+    background: #fff;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 22px; text-align: center; padding: 24px;
+    transition: opacity .9s ease, transform .9s ease, filter .9s ease;
+  }
+  .intro::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%;
+    background: linear-gradient(to top, #e8eef3 0%, rgba(232,238,243,0) 100%);
+    pointer-events: none;
+    animation: haze 2.6s ease-out both;
+  }
+  .intro.leaving { opacity: 0; transform: translateY(-5%); filter: blur(6px); pointer-events: none; }
+  .intro-logo { width: 150px; height: 150px; display: none; position: relative; z-index: 1; border-radius: 24%; box-shadow: 0 10px 30px rgba(120,60,80,.35); animation: rise 2.2s cubic-bezier(.2,.7,.2,1) both; }
+  .intro-logo.has-img { display: block; }
+  .intro h1 {
+    position: relative; z-index: 1; margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: normal; letter-spacing: .02em;
+    font-size: clamp(34px, 9vw, 72px);
+    animation: rise 2.2s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .intro-status {
+    position: relative; z-index: 1; margin: 0; color: #667;
+    font-size: 15px; min-height: 20px;
+    animation: rise 2.2s .8s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(60px); filter: blur(14px); }
+    to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
+  }
+  @keyframes haze {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro h1, .intro-status, .intro::after { animation: none; }
+    .intro { transition: opacity .3s; }
+  }
+
+  /* ===== CONTRASEÑA ===== */
+  .intro-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .intro-content h1, .intro-content .intro-status { z-index: auto; }
+  .gate { display: none; flex-direction: column; align-items: center; gap: 12px; width: min(300px, 80vw); animation: rise 1.2s cubic-bezier(.2,.7,.2,1) both; }
+  .gate.show { display: flex; }
+  .gate input { text-align: center; letter-spacing: .15em; border: 2px solid #111; border-radius: 9px; }
+  .gate button { width: 100%; border: 2px solid #111; border-radius: 9px; background: #111; color: #fff; padding: 11px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .gate-result { height: 64px; font-size: 52px; line-height: 64px; font-weight: bold; }
+  .gate-result.ok { color: #176b2c; }
+  .gate-result.bad { color: #9b0000; }
+  .gate-result small { display: block; font-size: 15px; line-height: 0; margin-top: -4px; }
+  .gate.shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+  @media (prefers-reduced-motion: reduce) { .gate { animation: none; } }
+</style>
+</head>
+<body>
+<div class="intro" id="intro">
+  <img class="intro-logo" id="introLogo" alt="">
+  <div class="intro-content">
+    <h1>Casas Mar de Ajo</h1>
+    <p class="intro-status" id="introStatus">Cargando agenda…</p>
+    <form class="gate" id="gate" autocomplete="off">
+      <input type="password" id="gatePass" placeholder="Contraseña" aria-label="Contraseña" autocomplete="off">
+      <button type="submit">Entrar</button>
+      <div class="gate-result" id="gateResult" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
+<div id="seaView"><div id="sea">
+  <div class="cloud"></div><div class="cloud c2"></div>
+  <div class="ly sea-glow"></div>
+  
+  <div class="boat" aria-hidden="true"><svg viewBox="0 0 130 80" width="110" height="68">
+    <line x1="60" y1="8" x2="60" y2="52" stroke="#333" stroke-width="2.5"/>
+    <path d="M60 8 L73 11 L60 14 Z" fill="#ffd23f"/>
+    <line x1="60" y1="15" x2="16" y2="40" stroke="#333" stroke-width="2"/>
+    <path d="M16 40 L30 52 L10 52 Z" fill="rgba(255,255,255,.25)" stroke="#555" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <rect x="106" y="17" width="5" height="11" fill="#333"/>
+    <rect x="82" y="27" width="34" height="4" rx="1" fill="#1f4e79"/>
+    <rect x="84" y="31" width="30" height="21" fill="#f4f1e8" stroke="#333" stroke-width="1"/>
+    <rect x="88" y="35" width="8" height="7" fill="#6fb6d9"/><rect x="100" y="35" width="8" height="7" fill="#6fb6d9"/>
+    <path d="M4 52 L126 52 L114 72 L20 72 Z" fill="#b3261e"/>
+    <path d="M4 52 L126 52 L124 56.5 L6.5 56.5 Z" fill="#fff"/>
+  </svg></div>
+  <div class="ly surf b"></div><div class="ly surf"></div>
+  <div class="ly bubwrap"><div class="bub"></div></div>
+  <div class="jelly"><svg viewBox="0 0 70 100" width="64" height="92"><path d="M8 40 A27 30 0 0 1 62 40 Q35 50 8 40Z" fill="rgba(255,175,225,.6)" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/><g fill="none" stroke="rgba(255,205,238,.85)" stroke-width="2.5" stroke-linecap="round"><path d="M18 45 q-7 14 0 26 t0 24"/><path d="M31 47 q-7 14 0 28 t0 22"/><path d="M44 47 q7 14 0 28 t0 22"/><path d="M55 45 q7 14 0 26 t0 24"/></g></svg></div>
+  <div class="sand"></div>
+</div></div>
+<div class="app">
+  <div class="hero"><h1>Casas Mar de Ajo</h1><p>Agenda de alquileres</p></div>
+  <header>
+    <h1>🏠 Agenda de Alquileres</h1>
+    <div class="sync" id="syncState" role="status">⏳ Conectando…</div>
+    <div class="house-tabs" id="houseTabs"></div>
+  </header>
+  <main>
+    <div class="card-lite">
+      <div class="topline"><h2 id="houseTitle"></h2></div>
+      <p class="help">Tocá el primer y el último día. Un solo día: tocalo dos veces. Si una familia se va el mismo día que entra otra, tocá ese día y respondé si salen y entran.</p>
+      <div class="legend">
+        <span class="reservado">Reservado</span><span class="pendiente">Pendiente a pagar</span><span class="consulta">Consulta</span><span class="libre">Libre</span><span class="otro">Otro</span><span class="cambio-leg">🔁 Salen y entran</span>
+      </div>
+    </div>
+    <div id="months"></div>
+    <button class="bottom-save" id="saveBackup">💾 GUARDAR COPIA DE LOS DATOS</button>
+    <button class="bottom-load" id="loadBtn">📂 VOLVER A UNA COPIA</button>
+    <button type="button" class="bottom-clear" id="clearHouse">🗑️ BORRAR TODOS LOS DATOS DE ESTA CASA</button>
+    <div class="card-lite hint">Tenés unos segundos para deshacer con el botón redondo.</div>
+  </main>
+  <footer class="foot">PROTOTIPO DAMIAN AGENDA DE CASAS<br>Versión nº17 funcional<br>CLAUDE CODE + OFFELIOSOULS<sup>TM</sup></footer>
+</div>
+
+<div class="panel" id="panel">
+  <div class="panel-in">
+    <div class="sel-text" id="selText"></div>
+    <div class="stbtns" id="stBtns"></div>
+    <input type="text" id="note" placeholder="Nombre, nota... (opcional)" autocomplete="off">
+    <div class="panel-btns">
+      <button type="button" class="secondary" id="cancelBtn">Cancelar</button>
+      <button type="button" class="danger" id="delBtn">Eliminar</button>
+      <button type="button" class="primary" id="okBtn">Aceptar</button>
+    </div>
+  </div>
+</div>
+<button class="ubtn" id="redoBtn" aria-label="Rehacer">↷<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25"/></svg></button>
+<button class="ubtn" id="undoBtn" aria-label="Deshacer">↶<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25"/></svg></button>
+<div class="saved" id="savedMessage">✓ Datos guardados</div>
+<button type="button" class="music-btn" id="musicBtn" aria-label="Música">🔊</button>
+<audio id="music" loop preload="auto" src="musica.m4a"></audio>
+
+<dialog id="saveDlg"><div class="modal">
+  <h2>Guardar copia de los datos</h2>
+  <label for="fname">Nombre de la copia</label>
+  <input id="fname" autocomplete="off">
+  <p class="note">Se guarda en la nube una foto cerrada de toda la agenda (las 4 casas). Los cambios que hagas después no la tocan. Si algún día querés volver a cómo estaba, usá «Volver a una copia».</p>
+  <div class="modal-buttons">
+    <button type="button" class="secondary" id="saveCancel">Cancelar</button>
+    <button type="button" class="primary" id="saveOk">Guardar copia</button>
+  </div>
+</div></dialog>
+<dialog id="loadDlg"><div class="modal">
+  <h2>Volver a una copia</h2>
+  <p class="note" style="margin-top:0">Tocá la copia a la que querés volver.</p>
+  <div id="loadBody"></div>
+  <div class="modal-buttons">
+    <button type="button" class="secondary" id="loadNo">Cerrar</button>
+  </div>
+</div></dialog>
+<dialog id="chooseDlg"><div class="modal">
+  <h2 id="chooseTitle"></h2>
+  <p id="chooseText" style="white-space:pre-line;margin-top:0"></p>
+  <div id="chooseOpts"></div>
+  <div class="modal-buttons"><button type="button" class="secondary" id="chooseCancel">Cancelar</button></div>
+</div></dialog>
+<dialog id="infoDlg"><form method="dialog" class="modal">
+  <p id="infoMsg" style="font-size:18px"></p>
+  <div class="modal-buttons"><button class="primary">OK</button></div>
+</form></dialog>
+
+<script>
+const MONTH_NAMES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const SEASON = [[2026,11],[2027,0],[2027,1],[2027,2]]; // [año, mes 0-11]
+const HOUSES = [
+  {id:"c2", label:"C6", name:"Casa de 6"},
+  {id:"c4a", label:"C4 · 1", name:"Casa de 4 · Casa 1"},
+  {id:"c4b", label:"C4 · 2", name:"Casa de 4 · Casa 2"},
+  {id:"c8", label:"C8", name:"Casa de 8"}
+];
+const STATUS = {reservado:"RESERVADO", pendiente:"PENDIENTE A PAGAR", consulta:"CONSULTA", libre:"LIBRE", otro:"OTRO"};
+const COLORS = {reservado:"#b9e2c0", pendiente:"#f7dc96", consulta:"#c3d6f3", libre:"#e3e3e3", otro:"#e6d4f0"};
+const KEY = "alquileres_v6_calendario";
+const OLD_KEY = "prototipo_alquileres_v4_borrado_forzado";
+const pad = n => String(n).padStart(2, "0");
+const iso = (y, m, d) => y + "-" + pad(m + 1) + "-" + pad(d);
+const fmt = s => { const [, m, d] = s.split("-"); return (+d) + " " + MONTH_NAMES[m - 1].slice(0, 3).toLowerCase(); };
+const rangeText = (a, b) => a === b ? fmt(a) : fmt(a) + " al " + fmt(b);
+const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    // Acepta datos aunque falte alguna casa (ej: se agregó una casa nueva): la completa vacía en vez de borrar todo.
+    if (d && typeof d === "object" && HOUSES.some(h => Array.isArray(d[h.id]))) {
+      HOUSES.forEach(h => { if (!Array.isArray(d[h.id])) d[h.id] = []; });
+      return d;
+    }
+  } catch (e) {}
+  const d = {};
+  HOUSES.forEach(h => d[h.id] = []);
+  // Migra los datos de la versión anterior (mes + día) a fechas completas.
+  try {
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) || "null");
+    const map = {Diciembre:[2026,11], Enero:[2027,0], Febrero:[2027,1], Marzo:[2027,2]};
+    if (old) HOUSES.forEach(h => {
+      for (const mn in map) ((old[h.id] || {})[mn] || []).forEach(p => {
+        const [y, m] = map[mn];
+        if (+p.from >= 1 && +p.to >= +p.from && +p.to <= new Date(y, m + 1, 0).getDate())
+          d[h.id].push({id: p.id || makeId(), start: iso(y, m, +p.from), end: iso(y, m, +p.to), status: p.status || "reservado", text: p.text || ""});
+      });
+    });
+  } catch (e) {}
+  return d;
+}
+let data = load();
+let currentHouse = "c4a";
+let sel = null;
+let shineRange = null; // días que brillan tras Aceptar // {start, end, id, status, text}
+
+// ===== DATOS COMPARTIDOS (Google Sheets · Agenda API) =====
+// Cada cambio se anota en una "bandeja de salida" y se manda a la planilla.
+// Sin internet, la bandeja se guarda y se manda cuando vuelve la conexión.
+const SYNC_URL = "https://script.google.com/macros/s/AKfycbwGhHg7HhmB5or6X6-99pzOlk1ONJ6hwc5bkjHw7T9MeqPZ1kwoMOqZ7OxkDIcufes64Q/exec";
+// La llave de la planilla es la contraseña que se escribe en la intro: no queda escrita en ningún lado del código.
+let SYNC_KEY = null;
+const OUTBOX_KEY = "alquileres_v13_pendientes";
+const SYNC_INIT_KEY = "alquileres_v13_sync_inicial";
+const byStart = (a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id);
+const samePeriod = (a, b) => a.start === b.start && a.end === b.end && a.status === b.status && a.text === b.text;
+let lastSnap = null;
+let outbox = (() => { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY)) || []; } catch (e) { return []; } })();
+let syncP = null, syncAgain = false, syncTimer = null;
+const saveOutbox = () => { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox)); } catch (e) {} };
+const toChange = (p, casa, updated, deleted) => ({id: p.id, casa, start: p.start, end: p.end, status: p.status, text: p.text || "", updated, deleted});
+function enqueue(c) { outbox = outbox.filter(x => x.id !== c.id); outbox.push(c); }
+// Compara con el último estado guardado y anota lo que cambió (altas, modificaciones y borrados).
+function queueDiff() {
+  if (lastSnap) {
+    const now = Date.now();
+    let n = 0;
+    HOUSES.forEach(h => {
+      const before = new Map((lastSnap[h.id] || []).map(p => [p.id, p]));
+      const after = new Map(data[h.id].map(p => [p.id, p]));
+      after.forEach((p, id) => { const o = before.get(id); if (!o || !samePeriod(o, p)) { enqueue(toChange(p, h.id, now, false)); n++; } });
+      before.forEach((p, id) => { if (!after.has(id)) { enqueue(toChange(p, h.id, now, true)); n++; } });
+    });
+    if (n) { saveOutbox(); scheduleSync(); }
+  }
+  lastSnap = JSON.parse(JSON.stringify(data));
+}
+function setSyncState(t, cls) {
+  const el = document.getElementById("syncState");
+  if (el) { el.textContent = t; el.className = "sync " + (cls || ""); }
+}
+function scheduleSync(ms = 800) { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms); }
+function syncNow() {
+  if (syncP) { syncAgain = true; return syncP; }
+  syncP = doSync().then(ok => {
+    syncP = null;
+    if (syncAgain || (ok && outbox.length)) { syncAgain = false; scheduleSync(ok ? 300 : 5000); }
+    return ok;
+  });
+  return syncP;
+}
+async function doSync() {
+  if (!SYNC_KEY) return false; // todavía no se escribió la contraseña
+  const sent = outbox.slice();
+  setSyncState(sent.length ? "⏳ Guardando en la nube…" : "⏳ Actualizando…", "busy");
+  try {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 15000);
+    const res = await fetch(SYNC_URL, {method: "POST", body: JSON.stringify({clave: SYNC_KEY, cambios: sent}), signal: ctl.signal});
+    clearTimeout(to);
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "error");
+    outbox = outbox.filter(x => !sent.some(s => s.id === x.id && s.updated === x.updated));
+    saveOutbox();
+    try { localStorage.setItem(SYNC_INIT_KEY, "1"); } catch (e) {}
+    applyRemote(j.reservas);
+    if (outbox.length) setSyncState("⏳ Guardando en la nube…", "busy");
+    else setSyncState("☁️ Al día · " + new Date().toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit"}), "ok");
+    return true;
+  } catch (e) {
+    setSyncState("⚠️ Sin conexión" + (outbox.length ? " · " + outbox.length + " cambio(s) sin enviar" : "") + " · tocá para reintentar", "bad");
+    return false;
+  }
+}
+// Arma los datos con lo que hay en la planilla + lo que este teléfono todavía no mandó.
+function applyRemote(rows) {
+  const nd = {};
+  HOUSES.forEach(h => nd[h.id] = []);
+  (rows || []).forEach(r => {
+    if (!r.deleted && nd[r.casa]) nd[r.casa].push({id: String(r.id), start: r.start, end: r.end, status: r.status, text: r.text || ""});
+  });
+  outbox.forEach(c => {
+    const a = nd[c.casa]; if (!a) return;
+    const i = a.findIndex(p => p.id === c.id);
+    if (i !== -1) a.splice(i, 1);
+    if (!c.deleted) a.push({id: c.id, start: c.start, end: c.end, status: c.status, text: c.text});
+  });
+  HOUSES.forEach(h => { nd[h.id].sort(byStart); data[h.id].sort(byStart); });
+  if (JSON.stringify(nd) === JSON.stringify(data)) return;
+  data = nd;
+  lastSnap = JSON.parse(JSON.stringify(nd)); // así no se vuelve a mandar lo que vino de la planilla
+  store();
+  // Lo que vino de otro teléfono no se deshace con el botón redondo.
+  undoStack = []; redoStack = [];
+  document.getElementById("undoBtn").style.display = "none";
+  document.getElementById("redoBtn").style.display = "none";
+  if (sel && sel.id && !list().some(p => p.id === sel.id)) closePanel();
+  render();
+}
+
+function store() {
+  HOUSES.forEach(h => data[h.id].sort(byStart));
+  queueDiff();
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { alert("No se pudo guardar en este navegador."); }
+}
+store();
+function persist() { store(); showSaved(); }
+function showSaved() {
+  const el = document.getElementById("savedMessage");
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 1200);
+}
+const houseInfo = () => HOUSES.find(h => h.id === currentHouse);
+const list = () => data[currentHouse];
+// Si un día tiene "libre" y otra cosa encima, se muestra la otra cosa.
+const periodAt = day => {
+  const ps = list().filter(p => p.start <= day && p.end >= day);
+  return ps.find(p => p.status !== "libre") || ps[0];
+};
+const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); const t = new Date(y, m - 1, d + n); return iso(t.getFullYear(), t.getMonth(), t.getDate()); };
+const overlaps = (a, b) => a.start <= b.end && a.end >= b.start;
+// Recorta los períodos "libre" que pisa np (los parte en dos si hace falta).
+function carveLibre(arr, np) {
+  const out = [];
+  arr.forEach(q => {
+    if (q.id === np.id || q.status !== "libre" || !overlaps(q, np)) { out.push(q); return; }
+    if (q.start < np.start) out.push({...q, end: addDays(np.start, -1)});
+    if (q.end > np.end) out.push({...q, id: q.start < np.start ? makeId() : q.id, start: addDays(np.end, 1)});
+  });
+  return out;
+}
+
+function renderHouses() {
+  const box = document.getElementById("houseTabs");
+  box.innerHTML = "";
+  HOUSES.forEach(h => {
+    const b = document.createElement("button");
+    b.textContent = h.label;
+    b.className = h.id === currentHouse ? "active" : "";
+    b.onclick = () => { currentHouse = h.id; closePanel(); render(); };
+    box.appendChild(b);
+  });
+}
+
+function render() {
+  renderHouses();
+  document.getElementById("houseTitle").textContent = houseInfo().name;
+  const box = document.getElementById("months");
+  box.innerHTML = "";
+  const now = new Date();
+  const today = iso(now.getFullYear(), now.getMonth(), now.getDate());
+  let shineN = 0;
+
+  SEASON.forEach(([y, m]) => {
+    const days = new Date(y, m + 1, 0).getDate();
+    const first = (new Date(y, m, 1).getDay() + 6) % 7; // semana empieza en lunes
+    const card = document.createElement("section");
+    card.className = "month-card";
+    let h = `<div class="month-head"><h3>${MONTH_NAMES[m]} ${y}</h3></div><div class="cal">`;
+    ["L","M","M","J","V","S","D"].forEach(w => h += `<div class="wd">${w}</div>`);
+    for (let i = 0; i < first; i++) h += "<div></div>";
+    for (let d = 1; d <= days; d++) {
+      const day = iso(y, m, d), p = periodAt(day);
+      let c = "day";
+      const inSel = sel && day >= sel.start && day <= (sel.end || sel.start);
+      if (inSel) c += " sel " + sel.status; else if (p) c += " " + p.status;
+      if (day === today) c += " today";
+      let st = "";
+      if (shineRange && day >= shineRange.a && day <= shineRange.b) { c += " shine"; st = ` style="--i:${Math.min(shineN++, 15)}"`; }
+      // Día de cambio: una familia sale y otra entra. Mitad color de cada una + borde rojo/amarillo girando.
+      let inner = String(d);
+      const busy = inSel ? [] : list().filter(q => q.status !== "libre" && q.start <= day && q.end >= day);
+      if (busy.length >= 2) {
+        const out = busy.find(q => q.end === day) || busy[0];
+        const inn = busy.find(q => q !== out && q.start === day) || busy.find(q => q !== out);
+        c += " cambio";
+        inner = `<i class="ring"></i><i class="fill" style="background:linear-gradient(135deg,${COLORS[out.status]} 50%,${COLORS[inn.status]} 50%)"></i><span class="n">${d}</span>`;
+      }
+      h += `<button type="button" class="${c}" data-d="${day}"${st}${busy.length >= 2 ? ' aria-label="' + d + ': salen y entran"' : ""}>${inner}</button>`;
+    }
+    card.innerHTML = h + "</div>";
+
+    const a = iso(y, m, 1), z = iso(y, m, days);
+    const ps = list().filter(p => p.start <= z && p.end >= a);
+    if (ps.length) {
+      const pl = document.createElement("div");
+      pl.className = "plist";
+      ps.forEach(p => {
+        const r = document.createElement("button");
+        r.type = "button";
+        r.className = "prow";
+        r.dataset.id = p.id;
+        const st = document.createElement("span");
+        st.className = "st";
+        st.textContent = rangeText(p.start, p.end) + " · " + STATUS[p.status];
+        r.appendChild(st);
+        if (p.text) r.appendChild(document.createTextNode(" — " + p.text));
+        pl.appendChild(r);
+      });
+      card.appendChild(pl);
+    }
+    box.appendChild(card);
+  });
+}
+
+document.getElementById("months").addEventListener("click", e => {
+  const day = e.target.closest(".day"), row = e.target.closest(".prow");
+  if (day) clickDay(day.dataset.d);
+  else if (row) openPeriod(row.dataset.id);
+});
+
+const desc = p => rangeText(p.start, p.end) + " · " + STATUS[p.status] + (p.text ? " — " + p.text : "");
+function startSel(day) {
+  sel = {start: day, end: null, id: null, status: "reservado", text: ""};
+  fillPanel(); updatePanel(); render();
+}
+async function clickDay(day) {
+  if (sel && !sel.end && !sel.id) {
+    let a = sel.start, b = day;
+    if (b < a) [a, b] = [b, a];
+    sel.start = a; sel.end = b;
+    updatePanel(); render();
+    return;
+  }
+  const busy = list().filter(p => p.status !== "libre" && p.start <= day && p.end >= day);
+  // Día que ya es de cambio (2 familias): qué hacer con él.
+  if (busy.length > 1) {
+    const outP = busy.find(q => q.end === day) || busy[0];
+    const inP = busy.find(q => q !== outP);
+    const opts = [
+      {label: "✏️ Los que se van: " + desc(outP), value: outP.id},
+      {label: "✏️ Los que entran: " + desc(inP), value: inP.id}
+    ];
+    if (inP.end > day) opts.push({label: "❌ Ya no salen y entran (los que entran, entran el " + fmt(addDays(day, 1)) + ")", value: "__quitar"});
+    const v = await choose("🔁 " + fmt(day) + ": salen y entran", "¿Qué querés hacer?", opts);
+    if (v === "__quitar") changeStart(inP.id, addDays(day, 1));
+    else if (v) openPeriod(v);
+    return;
+  }
+  // Día pegado a otra reserva (una termina hoy y la otra empieza mañana, o al revés): ¿salen y entran?
+  if (busy.length === 1) {
+    const p = busy[0];
+    let outP = null, inP = null, n;
+    if (p.end === day && (n = list().find(q => q.status !== "libre" && q.id !== p.id && q.start === addDays(day, 1)))) { outP = p; inP = n; }
+    else if (p.start === day && (n = list().find(q => q.status !== "libre" && q.id !== p.id && q.end === addDays(day, -1)))) { outP = n; inP = p; }
+    // (si ese día ya tiene dos familias, no se ofrece una tercera)
+    if (outP && list().filter(q => q.status !== "libre" && q.start <= outP.end && q.end >= outP.end).length === 1) {
+      const cd = outP.end; // el día que se van es el día que entran los otros
+      const v = await choose("¿El " + fmt(cd) + " salen y entran?",
+        "Se van: " + desc(outP) + "\nEntran: " + desc(inP),
+        [{label: "🔁 Sí, el " + fmt(cd) + " salen unos y entran otros", value: "si"},
+         {label: "No", value: "no"}]);
+      if (v === "si") changeStart(inP.id, cd);
+      else if (v === "no") openPeriod(p.id);
+      return;
+    }
+  }
+  const p = periodAt(day);
+  if (p) openPeriod(p.id); else startSel(day);
+}
+
+// Cambia el día de entrada de una reserva (para armar o quitar un día de cambio). Se puede deshacer.
+function changeStart(id, start) {
+  const k = list().findIndex(p => p.id === id);
+  if (k === -1) return;
+  snap();
+  list()[k] = {...list()[k], start};
+  shineRange = {a: start, b: start};
+  persist(); startUndo(); closePanel(); render();
+  shineRange = null;
+}
+
+// Ventana con opciones; devuelve el valor elegido o null si cancela.
+function choose(title, text, opts) {
+  return new Promise(res => {
+    const d = document.getElementById("chooseDlg");
+    document.getElementById("chooseTitle").textContent = title;
+    document.getElementById("chooseText").textContent = text;
+    const box = document.getElementById("chooseOpts");
+    box.innerHTML = "";
+    const done = v => { d.onclose = null; d.close(); res(v); };
+    opts.forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "prow choose-opt"; b.textContent = o.label;
+      b.onclick = () => done(o.value);
+      box.appendChild(b);
+    });
+    document.getElementById("chooseCancel").onclick = () => done(null);
+    d.onclose = () => res(null); // tecla Escape / botón atrás
+    d.showModal();
+  });
+}
+function openPeriod(id) {
+  const p = list().find(x => x.id === id);
+  if (!p) return;
+  sel = {start: p.start, end: p.end, id: p.id, status: p.status, text: p.text};
+  fillPanel(); updatePanel(); render();
+}
+
+// ----- Panel inferior -----
+const panel = document.getElementById("panel");
+const stBtns = document.getElementById("stBtns");
+Object.keys(STATUS).forEach(k => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = k; b.textContent = STATUS[k];
+  b.onclick = () => { if (sel) { sel.status = k; markStatus(); render(); } };
+  stBtns.appendChild(b);
+});
+function markStatus() { [...stBtns.children].forEach(b => b.classList.toggle("on", b.dataset.s === sel.status)); }
+function fillPanel() {
+  document.getElementById("note").value = sel.text || "";
+  markStatus();
+}
+function updatePanel() {
+  panel.classList.add("show");
+  document.body.classList.add("panel-open");
+  document.getElementById("selText").textContent = sel.end ? rangeText(sel.start, sel.end) : "Desde el " + fmt(sel.start) + ": tocá el último día";
+  document.getElementById("okBtn").disabled = !sel.end;
+  document.getElementById("delBtn").style.display = sel.id ? "" : "none";
+}
+function closePanel() {
+  sel = null;
+  panel.classList.remove("show");
+  document.body.classList.remove("panel-open");
+}
+document.getElementById("cancelBtn").onclick = () => { closePanel(); render(); };
+document.getElementById("delBtn").onclick = () => {
+  if (!sel || !sel.id || !confirm("¿Eliminar este período?\n\nSi te equivocás, tenés unos segundos para deshacerlo con el botón redondo.")) return;
+  snap();
+  data[currentHouse] = list().filter(p => p.id !== sel.id);
+  persist(); startUndo(); closePanel(); render();
+};
+document.getElementById("okBtn").onclick = async () => {
+  if (!sel || !sel.end) return;
+  // Nada puede pisar una reserva/pendiente/consulta/otro, salvo UN día de borde (día de cambio: salen unos y entran otros).
+  // Los días "libre" que se pisen se recortan solos.
+  const s = {...sel};
+  const orig = s.id ? list().find(p => p.id === s.id) : null;
+  const others = list().filter(p => p.id !== s.id && p.status !== "libre" && overlaps(p, s));
+  const isOutEdge = p => p.end === s.start && p.start < s.start;   // ellos salen el día que entran estos
+  const isInEdge = p => p.start === s.end && p.end > s.end;        // estos salen el día que entran ellos
+  const edges = s.status === "libre" ? [] : others.filter(p => isOutEdge(p) || isInEdge(p));
+  const hard = others.filter(p => !edges.includes(p));
+  const sameDay = edges.length === 2 && s.start === s.end; // 3 familias el mismo día: no
+  if (hard.length || sameDay) {
+    const c = hard[0] || edges[0];
+    alert("Esos días se pisan con otro período: " + desc(c) + ".");
+    return;
+  }
+  // "No" ajusta solo la reserva que se está guardando (nunca toca la de la otra familia).
+  let newStart = s.start, newEnd = s.end;
+  for (const p of edges) {
+    const day = isOutEdge(p) ? s.start : s.end;
+    // Si ya estaba guardado así como día de cambio, no se vuelve a preguntar.
+    if (orig && overlaps(orig, p) && (isOutEdge(p) ? orig.start === day : orig.end === day)) continue;
+    const opts = [{label: "🔁 Sí, el " + fmt(day) + " salen unos y entran otros", value: "ambos"}];
+    if (s.start < s.end) opts.push({label: isOutEdge(p) ? "No (entran el " + fmt(addDays(day, 1)) + ")" : "No (se van el " + fmt(addDays(day, -1)) + ")", value: "no"});
+    const v = await choose("¿El " + fmt(day) + " salen y entran?",
+      (isOutEdge(p) ? "Ese día se van: " : "Ese día entran: ") + desc(p), opts);
+    if (!v) return; // canceló: no se guarda nada
+    if (v === "no") { if (isOutEdge(p)) newStart = addDays(day, 1); else newEnd = addDays(day, -1); }
+  }
+  if (!sel || newStart > newEnd) return;
+  snap();
+  const np = {id: s.id || makeId(), start: newStart, end: newEnd, status: s.status, text: document.getElementById("note").value.trim()};
+  data[currentHouse] = carveLibre(list(), np);
+  const i = list().findIndex(p => p.id === sel.id);
+  if (i !== -1) list()[i] = np; else list().push(np);
+  shineRange = {a: np.start, b: np.end};
+  persist(); startUndo(); closePanel(); render();
+  shineRange = null;
+};
+
+// ----- Respaldo y borrado -----
+const $ = id => document.getElementById(id);
+
+// ----- Deshacer / rehacer (ventana corta) -----
+const UNDO_MS = 12000;
+let undoStack = [], redoStack = [], undoTimer = null;
+function snap() { undoStack.push(JSON.stringify(data)); redoStack = []; }
+function showUndo() {
+  $("undoBtn").style.display = undoStack.length ? "block" : "none";
+  $("redoBtn").style.display = redoStack.length ? "block" : "none";
+  ["undoBtn", "redoBtn"].forEach(id => { const b = $(id); b.classList.remove("run"); void b.offsetWidth; b.classList.add("run"); });
+}
+function startUndo() {
+  clearTimeout(undoTimer); showUndo();
+  undoTimer = setTimeout(() => { undoStack = []; redoStack = []; showUndo(); }, UNDO_MS);
+}
+function stepUndo(from, to) {
+  if (!from.length) return;
+  to.push(JSON.stringify(data));
+  data = JSON.parse(from.pop());
+  store(); closePanel(); render(); startUndo();
+}
+$("undoBtn").onclick = () => stepUndo(undoStack, redoStack);
+$("redoBtn").onclick = () => stepUndo(redoStack, undoStack);
+
+function info(msg) { $("infoMsg").textContent = msg; $("infoDlg").showModal(); }
+
+// ----- Copias guardadas en la nube ("datos salvados") -----
+// Guardar copia: saca una foto cerrada de toda la agenda y la guarda en la pestaña "Copias" de la planilla.
+// Volver a una copia: reemplaza la agenda por esa foto (y se reparte sola a todos los teléfonos).
+async function api(body) {
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(SYNC_URL, {method: "POST", body: JSON.stringify(Object.assign({clave: SYNC_KEY}, body)), signal: ctl.signal});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "error");
+    // Si contesta con reservas, es el Apps Script viejo (sin copias): no hay que decir "guardado".
+    if (body.accion && j.reservas !== undefined) throw new Error("actualizar");
+    return j;
+  } finally { clearTimeout(to); }
+}
+const fechaLarga = ms => new Date(ms).toLocaleString("es-AR", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"});
+const contar = d => HOUSES.reduce((n, h) => n + (d[h.id] || []).length, 0);
+
+$("saveBackup").onclick = () => {
+  $("fname").value = "Copia del " + new Date().toLocaleDateString("es-AR", {day: "numeric", month: "long"});
+  $("saveOk").disabled = false; $("saveOk").textContent = "Guardar copia";
+  $("saveDlg").showModal();
+};
+$("saveCancel").onclick = () => $("saveDlg").close();
+$("saveOk").onclick = async () => {
+  const b = $("saveOk");
+  b.disabled = true; b.textContent = "Guardando…";
+  try {
+    await api({accion: "guardarCopia", nombre: $("fname").value.trim() || "Copia", datos: data});
+    $("saveDlg").close();
+    info("✓ Copia guardada en la nube (" + contar(data) + " períodos).");
+  } catch (e) {
+    $("saveDlg").close();
+    info(e.message === "muy grande" ? "La agenda es demasiado grande para guardarla como copia."
+      : e.message === "actualizar" ? "Falta actualizar el Apps Script de la planilla (nueva versión) para poder guardar copias."
+      : "No se pudo guardar la copia: sin conexión. Probá de nuevo cuando tengas internet.");
+  }
+};
+
+$("loadBtn").onclick = async () => {
+  const body = $("loadBody");
+  body.textContent = "Buscando copias…";
+  $("loadDlg").showModal();
+  let copias;
+  try { copias = (await api({accion: "listarCopias"})).copias; }
+  catch (e) { body.textContent = e.message === "actualizar" ? "Falta actualizar el Apps Script de la planilla (nueva versión) para usar copias." : "No se pudieron traer las copias: sin conexión."; return; }
+  body.innerHTML = "";
+  if (!copias.length) { body.textContent = "Todavía no hay copias guardadas."; return; }
+  copias.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "prow";
+    const t = document.createElement("span"); t.className = "st"; t.textContent = c.nombre;
+    b.append(t, document.createTextNode(" — " + fechaLarga(c.fecha) + " · " + c.cantidad + " períodos"));
+    b.onclick = () => restoreCopy(c);
+    body.appendChild(b);
+  });
+};
+$("loadNo").onclick = () => $("loadDlg").close();
+async function restoreCopy(c) {
+  if (!confirm("¿Volver a la copia \"" + c.nombre + "\" (" + fechaLarga(c.fecha) + ")?\n\nSe REEMPLAZA toda la agenda de las 4 casas por lo que tenía esa copia, en todos los teléfonos.\n\nSi te equivocás, tenés unos segundos para deshacerlo con el botón redondo.")) return;
+  let inc;
+  try { inc = parseIncoming((await api({accion: "leerCopia", id: c.id})).datos); }
+  catch (e) { $("loadDlg").close(); info("No se pudo abrir la copia (sin conexión o copia dañada)."); return; }
+  snap();
+  data = inc;
+  persist(); startUndo(); closePanel(); render();
+  $("loadDlg").close();
+  info("Listo: la agenda volvió a la copia \"" + c.nombre + "\".");
+}
+function parseIncoming(j) {
+  const h = j && j.houses ? j.houses : j, re = /^\d{4}-\d{2}-\d{2}$/, out = {};
+  if (!HOUSES.some(x => h[x.id])) throw 0;
+  HOUSES.forEach(x => {
+    const a = h[x.id] === undefined ? [] : h[x.id];
+    if (!Array.isArray(a)) throw 0;
+    out[x.id] = a.map(p => {
+      if (!re.test(p.start) || !re.test(p.end) || p.end < p.start || !STATUS[p.status]) throw 0;
+      return {id: String(p.id || makeId()), start: p.start, end: p.end, status: p.status, text: String(p.text || "")};
+    });
+  });
+  return out;
+}
+
+// ----- Fondo de mar -----
+const appEl = document.querySelector(".app");
+function fitSea() { const h = appEl.offsetHeight + "px"; $("sea").style.height = h; $("seaView").style.height = h; }
+new ResizeObserver(fitSea).observe(appEl); fitSea();
+
+document.getElementById("clearHouse").onclick = () => {
+  const h = houseInfo();
+  if (!confirm("ATENCIÓN\n\nSe va a BORRAR TODO lo de " + h.name + ".\n\n¿Querés continuar?")) return;
+  snap();
+  data[currentHouse] = [];
+  persist(); startUndo(); closePanel(); render();
+};
+
+// ===== INTRO =====
+// LOGO: cuando tengas imagen, poné su ruta acá (ej: "logo.png") o un data:image/...
+const INTRO_LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPgogIDxkZWZzPgogICAgPHBhdGggaWQ9ImhvamEiIGQ9Ik0wIDAgQyAzOCAtNDYgMTEyIC01MCAxNjIgNiBDIDE0MCAtMiAxMjggNCAxMTggMTQgQyAxMTIgLTIgOTYgLTYgODQgNCBDIDc2IC0xMCA1OCAtMTIgNDYgLTIgQyAzNiAtMTIgMTggLTEwIDAgMCBaIi8+CiAgICA8ZyBpZD0iY29wYSI+CiAgICAgIDx1c2UgeGxpbms6aHJlZj0iI2hvamEiIGhyZWY9IiNob2phIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTY4KSIvPgogICAgICA8dXNlIHhsaW5rOmhyZWY9IiNob2phIiBocmVmPSIjaG9qYSIgdHJhbnNmb3JtPSJyb3RhdGUoLTEyOCkgc2NhbGUoLjk1KSIvPgogICAgICA8dXNlIHhsaW5rOmhyZWY9IiNob2phIiBocmVmPSIjaG9qYSIgdHJhbnNmb3JtPSJyb3RhdGUoLTYyKSBzY2FsZSguOSkiLz4KICAgICAgPHVzZSB4bGluazpocmVmPSIjaG9qYSIgaHJlZj0iI2hvamEiIHRyYW5zZm9ybT0icm90YXRlKC0xOCkiLz4KICAgICAgPHVzZSB4bGluazpocmVmPSIjaG9qYSIgaHJlZj0iI2hvamEiIHRyYW5zZm9ybT0icm90YXRlKDI2KSBzY2FsZSguOTIpIi8+CiAgICAgIDx1c2UgeGxpbms6aHJlZj0iI2hvamEiIGhyZWY9IiNob2phIiB0cmFuc2Zvcm09InJvdGF0ZSgxNTApIHNjYWxlKC45KSIvPgogICAgPC9nPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjaWVsb1RhcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY2ZjYxIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNmZmE4NmIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmQ1NmIiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNjaWVsb1RhcmRlKSIvPgogIDxjaXJjbGUgY3g9IjMwMCIgY3k9IjMzMCIgcj0iMTIwIiBmaWxsPSIjZmZmMWMxIiBvcGFjaXR5PSIuOTUiLz4KICA8cGF0aCBkPSJNLTIwIDMzMCBDIDkwIDI5NiAxNjAgMzAwIDIzMCAzMTggQyAzMDAgMzM2IDM4MCAzMDAgNTMyIDI4NCBMNTMyIDUzMiBMLTIwIDUzMiBaIiBmaWxsPSIjOGM0YTYzIi8+CiAgPHBhdGggZD0iTTIxNCA0MTAgQyAyMjIgMzM2IDI0NiAyNjYgMjkwIDE5NiBMIDMxMiAyMDYgQyAyNzQgMjcyIDI1NCAzMzggMjQ4IDQxMCBaIiBmaWxsPSIjMmIxZDNhIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzAwIDIwMCkiIGZpbGw9IiMyYjFkM2EiPjx1c2UgeGxpbms6aHJlZj0iI2NvcGEiIGhyZWY9IiNjb3BhIi8+PC9nPgogIDxnIGZpbGw9IiMyYjFkM2EiPjxjaXJjbGUgY3g9IjI5MiIgY3k9IjIxNCIgcj0iMTEiLz48Y2lyY2xlIGN4PSIzMTMiIGN5PSIyMTgiIHI9IjExIi8+PC9nPgogIDxwYXRoIGQ9Ik0tMjAgMzcyIEMgNzAgMzE2IDE3NiAzMTggMjYyIDM1MiBDIDMzOCAzODIgNDI0IDM3MiA1MzIgMzI2IEw1MzIgNTMyIEwtMjAgNTMyIFoiIGZpbGw9IiMzZjJhNGYiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyYjFkM2EiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNzUiPjxwYXRoIGQ9Ik0xMjAgMTQwIHExMCAtMTAgMjAgMCBxMTAgLTEwIDIwIDAiLz48cGF0aCBkPSJNMTcwIDExMCBxOCAtOCAxNiAwIHE4IC04IDE2IDAiIHN0cm9rZS13aWR0aD0iNCIvPjwvZz4KPC9zdmc+Cg=="; // ícono «Atardecer»
+const INTRO_MIN_MS = 3200;
+
+// ===== CONTRASEÑA =====
+// La contraseña la comprueba la planilla (Apps Script, constante CLAVE): el código no guarda la contraseña ni su huella.
+// Para poder entrar sin internet, cada teléfono guarda una huella lenta (PBKDF2) después del primer ingreso con conexión.
+// Para cambiar la contraseña: cambiá CLAVE en el Apps Script y publicá una nueva versión.
+const VERIF_KEY = "agenda_verificador";
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+async function pbkdf2(pass, saltB64) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const salt = Uint8Array.from(atob(saltB64), c => c.charCodeAt(0));
+  return b64(new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt, iterations: 150000}, key, 256)));
+}
+async function saveVerifier(pass) {
+  try { const salt = b64(crypto.getRandomValues(new Uint8Array(16))); localStorage.setItem(VERIF_KEY, JSON.stringify({salt, hash: await pbkdf2(pass, salt)})); } catch (e) {}
+}
+async function checkVerifier(pass) {
+  try { const v = JSON.parse(localStorage.getItem(VERIF_KEY)); return !!v && (await pbkdf2(pass, v.salt)) === v.hash; } catch (e) { return false; }
+}
+// Le pregunta a la planilla si la contraseña es correcta: "ok", "clave" (incorrecta) o "red" (sin conexión).
+async function verifyKey(pass) {
+  try {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(SYNC_URL, {method: "POST", body: JSON.stringify({clave: pass, cambios: []}), signal: ctl.signal});
+    clearTimeout(to);
+    const j = await r.json();
+    return j.ok ? "ok" : (j.error === "clave" ? "clave" : "red");
+  } catch (e) { return "red"; }
+}
+
+// ===== MÚSICA DE FONDO =====
+// Suena en bucle desde que se toca "Entrar". El botón 🔊 la apaga/prende y el teléfono recuerda la elección.
+// Se pausa sola si salís de la app o bloqueás el teléfono.
+const music = document.getElementById("music");
+const MUSIC_VOL = 0.35;
+let musicOn = localStorage.getItem("agenda_musica") !== "off";
+function updateMusicBtn() {
+  const b = document.getElementById("musicBtn");
+  b.textContent = musicOn ? "🔊" : "🔇";
+  b.classList.toggle("off", !musicOn);
+  b.setAttribute("aria-label", musicOn ? "Apagar música" : "Prender música");
+}
+function playMusic() { if (musicOn) { music.volume = MUSIC_VOL; music.play().catch(() => {}); } }
+document.getElementById("musicBtn").onclick = () => {
+  musicOn = !musicOn;
+  try { localStorage.setItem("agenda_musica", musicOn ? "on" : "off"); } catch (e) {}
+  updateMusicBtn();
+  if (musicOn) playMusic(); else music.pause();
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) music.pause();
+  else if (!document.getElementById("intro")) playMusic();
+});
+updateMusicBtn();
+
+// Arranca la sincronización con la planilla (después de la contraseña).
+function startSync() {
+  // Primera vez en este teléfono: sube lo que ya tenía guardado (si en la planilla hay algo más nuevo, gana la planilla).
+  if (!localStorage.getItem(SYNC_INIT_KEY)) {
+    HOUSES.forEach(h => data[h.id].forEach(p => { if (!outbox.some(x => x.id === p.id)) outbox.push(toChange(p, h.id, 1, false)); }));
+    saveOutbox();
+  }
+  syncNow();
+}
+// Se mantiene al día: cada minuto, al volver a la app y al recuperar internet.
+setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
+addEventListener("online", () => syncNow());
+document.getElementById("syncState").onclick = () => syncNow();
+
+(async function runIntro() {
+  const intro = document.getElementById("intro");
+  const status = document.getElementById("introStatus");
+  if (INTRO_LOGO) {
+    const img = document.getElementById("introLogo");
+    img.src = INTRO_LOGO;
+    img.classList.add("has-img");
+  }
+  await new Promise(r => setTimeout(r, INTRO_MIN_MS));
+
+  // Pide la contraseña antes de abrir la app.
+  const gate = document.getElementById("gate");
+  const pass = document.getElementById("gatePass");
+  const btn = gate.querySelector("button");
+  const result = document.getElementById("gateResult");
+  status.style.display = "none";
+  gate.classList.add("show");
+  pass.focus();
+
+  let busy = false;
+  gate.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pw = pass.value;
+    if (!pw || busy) return;
+    busy = true;
+    playMusic(); // se arranca ya, con el toque en "Entrar" (si la contraseña falla, se frena)
+    pass.disabled = true; btn.disabled = true;
+    result.className = "gate-result";
+    result.innerHTML = "⏳<small>Verificando…</small>";
+    let v = await verifyKey(pw);
+    if (v === "red" && await checkVerifier(pw)) v = "sin-red"; // sin internet, pero este teléfono ya la conocía
+    if (v === "ok" || v === "sin-red") {
+      SYNC_KEY = pw;
+      if (v === "ok") saveVerifier(pw);
+      result.className = "gate-result ok";
+      result.innerHTML = "✓<small>" + (v === "ok" ? "Permitido" : "Permitido (sin conexión)") + "</small>";
+      startSync();
+      setTimeout(() => {
+        intro.classList.add("leaving");
+        setTimeout(() => intro.remove(), 1000);
+      }, 1000);
+    } else {
+      music.pause(); music.currentTime = 0;
+      result.className = "gate-result bad";
+      result.innerHTML = v === "clave" ? "✕<small>Error</small>" : "✕<small>Sin internet: la primera vez necesitás conexión</small>";
+      pass.value = "";
+      pass.disabled = false; btn.disabled = false;
+      gate.classList.remove("shake"); void gate.offsetWidth; gate.classList.add("shake");
+      setTimeout(() => { result.textContent = ""; pass.focus(); busy = false; }, 1600);
+      return;
+    }
+  });
+})();
+
+render();
+
+// Guarda la agenda en el teléfono para abrirla sin internet (solo cuando está publicada en un sitio).
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

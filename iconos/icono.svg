@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <path id="hoja" d="M0 0 C 38 -46 112 -50 162 6 C 140 -2 128 4 118 14 C 112 -2 96 -6 84 4 C 76 -10 58 -12 46 -2 C 36 -12 18 -10 0 0 Z"/>
+    <g id="copa">
+      <use xlink:href="#hoja" href="#hoja" transform="rotate(-168)"/>
+      <use xlink:href="#hoja" href="#hoja" transform="rotate(-128) scale(.95)"/>
+      <use xlink:href="#hoja" href="#hoja" transform="rotate(-62) scale(.9)"/>
+      <use xlink:href="#hoja" href="#hoja" transform="rotate(-18)"/>
+      <use xlink:href="#hoja" href="#hoja" transform="rotate(26) scale(.92)"/>
+      <use xlink:href="#hoja" href="#hoja" transform="rotate(150) scale(.9)"/>
+    </g>
+    <linearGradient id="cieloTarde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6f61"/><stop offset=".55" stop-color="#ffa86b"/><stop offset="1" stop-color="#ffd56b"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#cieloTarde)"/>
+  <circle cx="300" cy="330" r="120" fill="#fff1c1" opacity=".95"/>
+  <path d="M-20 330 C 90 296 160 300 230 318 C 300 336 380 300 532 284 L532 532 L-20 532 Z" fill="#8c4a63"/>
+  <path d="M214 410 C 222 336 246 266 290 196 L 312 206 C 274 272 254 338 248 410 Z" fill="#2b1d3a"/>
+  <g transform="translate(300 200)" fill="#2b1d3a"><use xlink:href="#copa" href="#copa"/></g>
+  <g fill="#2b1d3a"><circle cx="292" cy="214" r="11"/><circle cx="313" cy="218" r="11"/></g>
+  <path d="M-20 372 C 70 316 176 318 262 352 C 338 382 424 372 532 326 L532 532 L-20 532 Z" fill="#3f2a4f"/>
+  <g fill="none" stroke="#2b1d3a" stroke-width="5" stroke-linecap="round" opacity=".75"><path d="M120 140 q10 -10 20 0 q10 -10 20 0"/><path d="M170 110 q8 -8 16 0 q8 -8 16 0" stroke-width="4"/></g>
+</svg>
